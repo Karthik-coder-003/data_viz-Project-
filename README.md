@@ -1,11 +1,11 @@
 # World Development Indicators – Interactive Visualization
 
 An interactive web page for comparing countries on World Bank development indicators (2023).
-Pick one country, choose up to 9 others to compare it with and up to 5 indicators. A heatmap (Task 1) shows how they stand next to each other, and a world map (Task 2) shows how each indicator is spread over all countries, with your selection outlined.
+Pick one country, choose up to 9 others to compare it with and up to 5 indicators. A heatmap (Task 1) shows how they stand next to each other, and one world map per indicator (Task 2) shows how each indicator is spread over all countries, side by side, with your selection outlined.
 
 Built with **TypeScript** and **D3.js** for the course *Data Visualization (KEN4224)*, Maastricht University.
 
-![Screenshot of the heatmap comparing the Netherlands with five countries](docs/screenshot.png)
+![Screenshot: heatmap (Task 1) and one map per selected feature (Task 2)](WorldIndicatorsVis/docs/screenshot.png)
 
 ---
 
@@ -47,19 +47,48 @@ To stop the program, click in the terminal and press **Ctrl + C**.
 | Click a **country name** in the heatmap | That country becomes the selected country; it swaps places with the old selected country, so no row disappears |
 | Click a **column title** | Rows are sorted by that column: high → low, low → high, then back to normal. The selected country stays on top |
 | Hover over a **cell** | A tooltip shows the exact value, the unit and the country's rank among all countries |
+| Move the mouse over the table | A **magnifier** (round lens, ×1.7, or ×2.2 when the rows have shrunk) appears next to the cursor and shows the rows around it enlarged, like the map magnifier. Useful when 10 rows make the cells small. The tooltip goes on the other side of the cursor |
 
-### Task 2 – the map
+### Task 2 – the maps
 
 | What you do | What happens |
 |---|---|
-| Pick a feature in the **Feature** dropdown above the map | The map is coloured by that feature. The dropdown lists the features ticked for Task 1 |
-| Click a country on the map | It becomes the selected country (red outline, top row of the heatmap) |
+| Tick / untick a feature in the left panel | A world map for that feature appears / disappears (one map per ticked feature, max 5, same order as the heatmap columns) |
+| Click a country on any map | It becomes the selected country (red outline, top row of the heatmap) |
 | **Shift + click** (or Ctrl / Cmd + click) a country | It is added to (or removed from) the comparison, so it gets a row in the heatmap |
-| Hover over a country | A tooltip shows the value, the unit, the rank and the colour class |
-| Scroll / drag on the map | Zoom and pan |
-| **Zoom to selection** / **Reset** | Zooms to the selected and compared countries / shows the whole world again |
+| Move the mouse over a map | A **magnifier** (round lens, ×4) appears **next to** the mouse (right of it, or left near the right edge) on **all maps at the same spot**. A small ring around the cursor, joined to the lens by a dashed line, marks the area shown enlarged, with country names; the countries around the cursor stay visible. The lens hides off the globe |
+| Scroll while over a map | Changes the magnification (×2, ×3, ×4, ×6, ×8) |
+| Hover over a country on a map | The same country is outlined in black on every map and its heatmap row is highlighted; the tooltip (on the other side of the cursor than the lens) lists its value and rank for **all** selected features |
+| Hover over a heatmap row | The same country is outlined in black on every map |
+| **Zoom to selection** / **Reset** | Zooms all maps together to the selected and compared countries (drag to pan) / shows the whole world again |
 
-**Reading the map:** one blue, darker = higher. The countries are split into 5 equal groups (quintiles) per feature, so each shade holds about 20% of the countries; the legend under the map shows the value range of each shade. The selected country has a **red** outline and the compared countries an **amber** outline; very small countries also get a ring of that colour. Grey hatched = no 2023 value; plain light grey = not in the World Bank dataset.
+The whole dashboard fits on one screen (no page scrolling); how to use it is described in this README.
+
+**Reading the maps:** one blue, darker = higher. Per feature the countries are split into **5 equal groups of 20% each** (quintiles), which the legend under every map says in words. The numbers under the legend are the group boundaries; they are uneven because most features are skewed (a few very rich or very dense countries), not because the scale is logarithmic. The selected country has a **red** outline and the compared countries an **amber** outline; countries too small to see get a ring until you zoom in. Grey hatched = no 2023 value; plain light grey = not in the World Bank dataset.
+
+### Task 3 – clustering (panel under the side panel)
+
+| What you do | What happens |
+|---|---|
+| Tick / untick features in the left panel | k-means re-clusters on exactly those features (the same max-5 boxes as the heatmap and the maps, so everything stays in sync) |
+| **Region** dropdown | Only the countries of that continent (or the whole world) are clustered; the other countries fade on the maps and all maps zoom to the region |
+| **k** slider (2–8) / **Re-run** | Number of clusters (never more than the number of countries) / run again from new random starting countries. Groups that come out the same keep their colour and number (each new cluster takes the colour of the previous cluster it shares the most countries with) |
+| Hover a dot in the scatter | Tooltip with the country's cluster and values; the same country is outlined on every map and its heatmap row highlighted (and the other way round) |
+| Read the **"Why this cluster?"** bars (scatter tooltip, cluster map tooltip, heatmap cluster cell) | One bar per cluster centre: the country's distance to it. The shortest bar is its cluster (k-means picks the nearest centre). If the next centre is almost as close (within 15%), the tooltip says the country is **near the border** with that cluster, so a re-run or another k may move it |
+| Click a dot / **Shift + click** a dot | It becomes the selected country / it is added to or removed from the comparison |
+| Click a **cluster button** (colour · number of countries) | The most typical countries of that cluster (closest to its centre, max 10) replace the heatmap rows; **↩ Back to my countries** undoes it |
+| Hover a cluster button | Dims the other clusters in the scatter |
+| **Geospatial / Clusters** buttons (above the maps) | **Geospatial** = the Task 2 feature maps (default). **Clusters** = one map coloured by cluster, with a cluster legend. Outlines, hover, tooltip and region fade work in both |
+| Click the **Cluster** column title in the heatmap | Sorts the rows by cluster |
+
+**How it works:** countries without a value for one of the ticked features are left out ("n of N included", hatched on the cluster map, "–" in the heatmap). Every feature is normalised to its percentile rank (0 = lowest, 1 = highest), the same idea as the heatmap colours, so outliers such as Monaco do not dominate the distances. k-means (Lloyd's algorithm, random start as in the course template) runs on those values; clusters are numbered by their average value (cluster 1 = highest). The scatter places the clustered countries with a 2D PCA of the same values; PCA only positions the dots, and it is switched off when only 1 feature is ticked. Cluster colours are categorical and never blue (feature values), red (selected) or amber (compared).
+
+### Colour-blind friendly
+
+- **Feature maps and heatmap:** one blue scale from light to dark (lightness only), which works for every type of colour blindness.
+- **Clusters:** colours from the Okabe–Ito and Paul Tol palettes, which are designed for colour-blind readers. We simulated protanopia, deuteranopia and tritanopia and every pair of cluster colours stays clearly different. The colours we used first failed this check: cluster 1 (green) and cluster 3 (pink) looked almost the same with red-green colour blindness.
+- **Never colour alone:** every cluster also has its own **shape** in the scatter (circle, square, triangle, …), its own **texture** on the cluster map (plain, stripes, dots, …) and its **number** in the heatmap column, the legends and the tooltips.
+- **Selected vs compared:** selected = solid red line, compared = **dashed** amber line, both on a white edge, so they are visible on any colour and can be told apart by line style.
 
 ### Reading the heatmap
 
@@ -126,15 +155,18 @@ The second argument is the shapefile path **without** the `.shp` extension. The 
 │   ├── selection.ts         shared selection state (selected country, compared countries, features)
 │   ├── controls.ts          selection panel on the left
 │   ├── heatmap.ts           Task 1: the heatmap
-│   ├── map.ts               Task 2: the choropleth world map
+│   ├── map.ts               Task 2: small-multiple choropleth maps (one per selected feature) + cluster map
+│   ├── clusterView.ts       Task 3: clustering panel (region, k, Re-run, PCA scatter, cluster buttons)
+│   ├── clusterState.ts      shared clustering result, map view (Geospatial / Clusters) and region (read by heatmap + maps)
+│   ├── regions.ts           continent of every country (Region dropdown)
 │   ├── tooltip.ts           tooltip helper
 │   ├── format.ts            number formatting
 │   ├── types.ts             TypeScript types
 │   ├── barChart.ts          example chart from the course template (not used)
-│   └── kmeansClustering.ts  k-means from the course template (for the clustering view)
+│   └── kmeansClustering.ts  k-means (adapted from the course template), rank normalisation and 2D PCA
 ├── preprocessing/
 │   └── preprocess.py        builds dist/data from the raw downloads
-├── docs/screenshot.png
+├── docs/                    screenshots used in this README
 ├── package.json             dependencies and npm scripts
 ├── tsconfig.json            TypeScript settings
 └── webpack.config.js        bundling settings
@@ -142,7 +174,7 @@ The second argument is the shapefile path **without** the `.shp` extension. The 
 
 ### How the views are linked
 
-All views share one selection, defined in `src/selection.ts`. Each view registers once with `onSelectionChange(...)` and redraws whenever the selection changes. Changing the selection anywhere, in the panel or by clicking in a chart, updates every view.
+All views share one selection, defined in `src/selection.ts`. Each view registers once with `onSelectionChange(...)` and redraws whenever the selection changes. Changing the selection anywhere, in the panel or by clicking in a chart, updates every view. Hovering is shared the same way (`setHover` / `onHoverChange`), so a country hovered in one view is highlighted in all of them. The clustering result is shared in `src/clusterState.ts` (`onClusterChange`): the cluster panel computes it, the heatmap and the maps redraw from it.
 
 To add a new view, write a function that calls `onSelectionChange(s => { ... })` and draws from `s.focus`, `s.compare` and `s.features`, then call it in `src/index.ts`. `heatmap.ts` and `map.ts` are complete examples.
 
@@ -176,7 +208,7 @@ To host the built page (for example on GitHub Pages), run `npm run build` and pu
 
 ## Credits
 
-- Course code template: *Data Visualization (KEN4224)*, Maastricht University. `barChart.ts`, `tooltip.ts` and `kmeansClustering.ts` come from the template; `tooltip.ts` was extended with an HTML tooltip.
-- `map.ts` is our own code. It uses D3's `geoNaturalEarth1` projection, `geoPath`, `scaleQuantile` and `zoom` as described in the [d3-geo](https://d3js.org/d3-geo) and [d3-zoom](https://d3js.org/d3-zoom) documentation; the colours, hatch pattern and tooltip style are reused from `heatmap.ts` so both views look the same.
+- Course code template: *Data Visualization (KEN4224)*, Maastricht University. `barChart.ts`, `tooltip.ts` and `kmeansClustering.ts` come from the template (`kmeansClustering.ts` was rewritten in week 5 to work on any set of features); `tooltip.ts` was extended with an HTML tooltip.
+- `map.ts` is our own code. It uses D3's `geoNaturalEarth1` projection, `geoPath`, `scaleQuantile` and `zoom` (one zoom per map, kept in sync). The magnifier is an SVG `<use>` copy of each map, scaled around the cursor and clipped to a circle; the outlines are thinned with a small custom stream filter (`thin` in `map.ts`) so moving the lens stays smooth as described in the [d3-geo](https://d3js.org/d3-geo) and [d3-zoom](https://d3js.org/d3-zoom) documentation; the colours, hatch pattern and tooltip style are reused from `heatmap.ts` so both views look the same.
 - [D3.js](https://d3js.org/) by Mike Bostock and contributors (ISC licence).
 - Data: World Bank (CC BY 4.0) and Natural Earth (public domain).
