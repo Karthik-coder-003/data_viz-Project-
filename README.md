@@ -38,6 +38,8 @@ To stop the program, click in the terminal and press **Ctrl + C**.
 
 ### Task 1 – the heatmap
 
+**Reading the heatmap:** each cell shows the raw value; its blue shows the country's world rank for that column (light = lowest, dark = highest of all countries with data). Under every column title are the unit and the real **minimum – maximum** of that indicator over all countries, so a colour can be read back to values.
+
 | What you do | What happens |
 |---|---|
 | Choose a country in **Selected country** | It becomes the main country: pinned as the top row with a red outline. It replaces the old one; your comparison list stays the same |
@@ -71,12 +73,12 @@ The whole dashboard fits on one screen (no page scrolling); how to use it is des
 | What you do | What happens |
 |---|---|
 | Tick / untick features in the left panel | k-means re-clusters on exactly those features (the same max-5 boxes as the heatmap and the maps, so everything stays in sync) |
-| **Region** dropdown | Only the countries of that continent (or the whole world) are clustered; the other countries fade on the maps and all maps zoom to the region |
+| **Region** dropdown | Only the countries of that continent (or the whole world) are clustered; the other countries fade on the maps and all maps zoom to the region; on the cluster map they are light grey, labelled *outside region (not clustered)* in the legend |
 | **k** slider (2–8) / **Re-run** | Number of clusters (never more than the number of countries) / run again from new random starting countries. Groups that come out the same keep their colour and number (each new cluster takes the colour of the previous cluster it shares the most countries with) |
 | Hover a dot in the scatter | Tooltip with the country's cluster and values; the same country is outlined on every map and its heatmap row highlighted (and the other way round) |
 | Read the **"Why this cluster?"** bars (scatter tooltip, cluster map tooltip, heatmap cluster cell) | One bar per cluster centre: the country's distance to it. The shortest bar is its cluster (k-means picks the nearest centre). If the next centre is almost as close (within 15%), the tooltip says the country is **near the border** with that cluster, so a re-run or another k may move it |
 | Click a dot / **Shift + click** a dot | It becomes the selected country / it is added to or removed from the comparison |
-| Click a **cluster button** (colour · number of countries) | The most typical countries of that cluster (closest to its centre, max 10) replace the heatmap rows; **↩ Back to my countries** undoes it |
+| Click a **cluster button** (colour · number of countries) | The most typical countries of that cluster (closest to its centre, max 10) replace the heatmap rows. If the selected country is not in that cluster, the most central member becomes the selected country. **↩ Back to my countries** undoes it; the button disappears once you change the countries by hand |
 | Hover a cluster button | Dims the other clusters in the scatter |
 | **Geospatial / Clusters** buttons (above the maps) | **Geospatial** = the Task 2 feature maps (default). **Clusters** = one map coloured by cluster, with a cluster legend. Outlines, hover, tooltip and region fade work in both |
 | Click the **Cluster** column title in the heatmap | Sorts the rows by cluster |
